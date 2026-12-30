@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: webgis-kecamatan-kembaran
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DB_SSL
+        value: "true"
+      - key: DB_SCHEMA
+        value: public
+      - key: DATABASE_URL
+        sync: false

@@ -12,12 +12,13 @@ function buildPool() {
   const sslOpt = useSsl ? { rejectUnauthorized: false } : false;
 
   if (connStr) {
+    const needsSsl = useSsl || /sslmode=(require|verify-full|verify-ca)/i.test(connStr);
     return new Pool({
       connectionString: connStr,
-      ssl: sslOpt || (connStr.includes('sslmode=require') ? { rejectUnauthorized: false } : false),
+      ssl: needsSsl ? { rejectUnauthorized: false } : false,
       max: 12,
       idleTimeoutMillis: 30000,
-      connectionTimeoutMillis: 5000
+      connectionTimeoutMillis: 15000
     });
   }
 
@@ -30,11 +31,14 @@ function buildPool() {
     ssl: sslOpt,
     max: 12,
     idleTimeoutMillis: 30000,
-    connectionTimeoutMillis: 5000
+    connectionTimeoutMillis: 15000
   });
 }
 
 const pool = buildPool();
+pool.on('error', (err) => {
+  console.error('PostgreSQL pool idle error:', err && err.message ? err.message : err);
+});
 
 // Pemetaan persis 70 tabel spasial di PostgreSQL db_kembaran
 const VILLAGE_BOUNDARY_TABLES = [

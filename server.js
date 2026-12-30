@@ -37,9 +37,11 @@ app.use((req, res, next) => {
     reqPath === '/.env' ||
     reqPath === '/.env.example' ||
     reqPath === '/.gitignore' ||
+    reqPath === '/render.yaml' ||
     reqPath === '/server.js' ||
     reqPath === '/package.json' ||
     reqPath === '/package-lock.json' ||
+    reqPath.startsWith('/.git') ||
     reqPath.startsWith('/db/') ||
     reqPath.startsWith('/node_modules/');
   if (blocked) {
