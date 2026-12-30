@@ -1,0 +1,24 @@
+{
+  "name": "webgis-kecamatan-kembaran",
+  "version": "1.0.0",
+  "description": "WebGIS Real-Time 16 Desa Kecamatan Kembaran terhubung ke PostgreSQL / PostGIS",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "check": "node --check server.js && node --check db/kembaran-postgis.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "compression": "^1.8.2",
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "pg": "^8.23.1"
+  }
+}

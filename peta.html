@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="id" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Peta Wilayah 16 Desa — Kecamatan Kembaran</title>
+  <link rel="icon" type="image/png" href="images/logo-banyumas.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="resources/fontawesome-all.min.css">
+  <link rel="stylesheet" href="resources/ol.css">
+  <link rel="stylesheet" href="css/landing.css">
+  <link rel="stylesheet" href="css/map.css">
+</head>
+<body class="standalone-map-page">
+
+  <header class="standalone-topbar">
+    <div style="display:flex;align-items:center;gap:12px;min-width:0">
+      <a href="index.html" class="gis-btn gis-btn-ghost" style="flex:0 0 auto;min-width:auto">
+        <i class="fas fa-arrow-left"></i> Kembali ke Beranda
+      </a>
+      <img src="images/logo-banyumas.png" alt="Lambang Kabupaten Banyumas" style="height:32px;width:auto;flex-shrink:0">
+      <div style="min-width:0">
+        <strong style="font-size:0.98rem;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">
+          Peta Geospasial Wilayah 16 Desa — Kecamatan Kembaran
+        </strong>
+        <small style="color:var(--muted);font-size:0.74rem">Kabupaten Banyumas, Provinsi Jawa Tengah</small>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px">
+      <button type="button" class="theme-toggle" data-theme-toggle aria-label="Ganti Tema">
+        <span class="theme-toggle-thumb"><i class="fas fa-moon"></i></span>
+      </button>
+    </div>
+  </header>
+
+  <div id="db-status-banner" style="padding:0 12px"></div>
+  <main id="standalone-map-workbench" class="map-workbench"></main>
+
+  <script src="resources/ol.js"></script>
+  <script src="js/kembaran-data.js"></script>
+  <script src="js/data-loader.js"></script>
+  <script src="js/kecamatan-map.js"></script>
+  <script>
+    (function () {
+      var htmlEl = document.documentElement;
+      var savedTheme = 'dark';
+      try { savedTheme = localStorage.getItem('kembaran_theme') || 'dark'; } catch (e) {}
+      htmlEl.setAttribute('data-theme', savedTheme);
+
+      var mapCtrl = null;
+      var bannerEl = document.getElementById('db-status-banner');
+      var workbenchEl = document.getElementById('standalone-map-workbench');
+
+      function bootStandalone() {
+        window.loadKembaranMapData().then(function (res) {
+          if (res.mode === 'postgis') {
+            window.syncKembaranDataFromPayload(res.payload);
+            window.renderKembaranDbBanner(bannerEl, res, bootStandalone);
+            if (mapCtrl && typeof mapCtrl.reloadData === 'function') {
+              mapCtrl.reloadData(res.payload);
+            } else {
+              mapCtrl = window.createKembaranMap({
+                container: 'standalone-map-workbench',
+                defaultBasemap: 'blank',
+                postgisData: res.payload,
+                fetchBuildings: window.fetchKembaranBuildings
+              });
+            }
+          } else if (res.mode === 'static') {
+            mapCtrl = window.createKembaranMap({
+              container: 'standalone-map-workbench',
+              defaultBasemap: 'blank'
+            });
+          } else {
+            window.renderKembaranDbBanner(bannerEl, res, bootStandalone);
+            if (workbenchEl) {
+              workbenchEl.innerHTML =
+                '<div class="db-empty-state">' +
+                  '<i class="fas fa-database"></i>' +
+                  '<h3>Menunggu Koneksi PostgreSQL / PostGIS</h3>' +
+                  '<p>' + (res.hint || '') + '</p>' +
+                '</div>';
+            }
+          }
+        });
+      }
+      bootStandalone();
+
+      function syncIcon() {
+        var isLight = htmlEl.getAttribute('data-theme') === 'light';
+        document.querySelectorAll('.theme-toggle-thumb i').forEach(function (i) {
+          i.className = isLight ? 'fas fa-sun' : 'fas fa-moon';
+        });
+      }
+      syncIcon();
+      document.querySelectorAll('[data-theme-toggle]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var next = htmlEl.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+          htmlEl.setAttribute('data-theme', next);
+          try { localStorage.setItem('kembaran_theme', next); } catch (e) {}
+          syncIcon();
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

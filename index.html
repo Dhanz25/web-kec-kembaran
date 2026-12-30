@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="id" data-theme="dark">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Peta &amp; Wilayah Kecamatan Kembaran — Kabupaten Banyumas</title>
+  <meta name="description"
+    content="Portal informasi wilayah dan Peta Geospasial 16 Desa Kecamatan Kembaran, Kabupaten Banyumas, Provinsi Jawa Tengah.">
+  <link rel="icon" type="image/png" href="images/logo-banyumas.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="resources/fontawesome-all.min.css">
+  <link rel="stylesheet" href="resources/ol.css">
+  <link rel="stylesheet" href="css/map.css">
+  <link rel="stylesheet" href="css/landing.css">
+</head>
+
+<body>
+
+  <div class="scenic-backdrop" aria-hidden="true"></div>
+
+  <!-- ================= HEADER ================= -->
+  <header class="site-header">
+    <div class="container">
+      <div class="header-top">
+        <a href="#beranda" class="brand-group">
+          <div class="brand-logos">
+            <img class="brand-logo-img" src="images/logo-banyumas.png" alt="Lambang Kabupaten Banyumas">
+          </div>
+          <div class="brand-divider"></div>
+          <div class="brand-title-wrap">
+            <h1 class="brand-title">Kembaran</h1>
+            <div class="brand-subtitle">Kecamatan Kembaran, Kabupaten Banyumas</div>
+          </div>
+        </a>
+
+        <div class="header-utilities">
+          <div class="header-search">
+            <div class="header-search-box">
+              <i class="fas fa-search"></i>
+              <input id="global-search-input" type="text" placeholder="Cari wilayah desa atau lokasi peta..."
+                autocomplete="off">
+              <button type="button" class="header-search-btn" aria-label="Cari"><i
+                  class="fas fa-arrow-right"></i></button>
+            </div>
+            <div id="global-search-dropdown" class="global-search-dropdown"></div>
+          </div>
+
+          <div class="weather-pill" title="Prakiraan cuaca wilayah Kecamatan Kembaran">
+            <i id="weather-icon" class="fas fa-cloud"></i>
+            <span id="weather-temp">25°C</span>
+            <span style="opacity:0.45">&bull;</span>
+            <span id="weather-desc">Berawan</span>
+            <span class="weather-loc"><i class="fas fa-map-marker-alt"></i> Kembaran</span>
+          </div>
+
+          <button type="button" class="theme-toggle" data-theme-toggle aria-label="Ganti Tema Gelap/Terang">
+            <span class="theme-toggle-thumb"><i class="fas fa-moon"></i></span>
+          </button>
+
+          <button type="button" id="mobile-menu-btn" class="mobile-menu-btn" aria-label="Menu Navigasi">
+            <i class="fas fa-bars"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Navigation Bar (Fokus Wilayah) -->
+      <nav id="header-nav-bar" class="header-nav-bar" aria-label="Navigasi Wilayah">
+        <ul class="nav-list">
+          <li class="nav-item">
+            <a href="#beranda" class="nav-link active"><i class="fas fa-home"></i> Beranda</a>
+          </li>
+          <li class="nav-item">
+            <button type="button" class="nav-link" data-dropdown>
+              Wilayah Desa (16) <i class="fas fa-chevron-down" style="font-size:0.68rem"></i>
+            </button>
+            <div id="nav-villages-dropdown" class="nav-dropdown mega-villages"></div>
+          </li>
+          <li class="nav-item">
+            <a href="#peta-wilayah" class="nav-link"><i class="fas fa-map"></i> Peta Interaktif</a>
+          </li>
+          <li class="nav-item">
+            <a href="#statistik-wilayah" class="nav-link"><i class="fas fa-chart-bar"></i> Statistik Luas</a>
+          </li>
+          <li class="nav-item">
+            <a href="#batas-wilayah" class="nav-link"><i class="fas fa-compass"></i> Batas Administrasi</a>
+          </li>
+          <li class="nav-item" style="margin-left:auto">
+            <a href="peta.html" class="nav-link" style="color:var(--accent-light)">
+              <i class="fas fa-expand"></i> Peta Layar Penuh
+            </a>
+          </li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ================= HERO SLIDER (FOKUS WILAYAH) ================= -->
+  <section id="beranda" class="hero-section">
+    <div id="hero-slides"></div>
+    <button type="button" id="hero-prev" class="hero-arrow prev" aria-label="Slide Sebelumnya"><i
+        class="fas fa-chevron-left"></i></button>
+    <button type="button" id="hero-next" class="hero-arrow next" aria-label="Slide Berikutnya"><i
+        class="fas fa-chevron-right"></i></button>
+    <div id="hero-dots" class="hero-dots"></div>
+  </section>
+
+  <!-- ================= PILIHAN WILAYAH 16 DESA & PETA RAPIH ================= -->
+  <section id="peta-wilayah" class="section">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker"><i class="fas fa-map"></i> Peta Geospasial &amp; Administrasi Wilayah</div>
+          <h2 class="section-title">Pilihan Wilayah 16 Desa &amp; Peta Interaktif Kecamatan Kembaran</h2>
+          <p class="section-desc">
+            Pilih salah satu desa di bawah atau klik poligon pada peta untuk memfokuskan wilayah, melihat batas RT/RW,
+            jaringan jalan, sungai/irigasi, bangunan, dan seluruh titik lokasi.
+          </p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" id="btn-reset-all-villages" class="gis-btn gis-btn-ghost" style="flex:0 0 auto">
+            <i class="fas fa-globe"></i> Semua 16 Desa
+          </button>
+          <a href="peta.html" class="gis-btn gis-btn-primary" style="flex:0 0 auto">
+            <i class="fas fa-expand-arrows-alt"></i> Buka Peta Layar Penuh
+          </a>
+        </div>
+      </div>
+
+      <div class="village-toolbar">
+        <div class="filter-pills">
+          <button type="button" class="filter-pill active" data-village-filter="all">Semua Desa (16)</button>
+          <button type="button" class="filter-pill" data-village-filter="pop">Urut Penduduk Terbanyak</button>
+          <button type="button" class="filter-pill" data-village-filter="area">Urut Luas Terbesar</button>
+          <button type="button" class="filter-pill" data-village-filter="detail">Detail RT/RW (Kramat)</button>
+        </div>
+        <div style="font-size:0.78rem;color:var(--muted)">
+          <i class="fas fa-info-circle" style="color:var(--accent-light)"></i>
+          Kode Kecamatan: <strong>33.02.20</strong> &bull; Kode Pos: <strong>53182</strong>
+        </div>
+      </div>
+
+      <div id="db-status-banner"></div>
+      <div id="village-cards-grid" class="village-cards-grid"></div>
+
+      <div id="kembaran-map-workbench" class="map-workbench"></div>
+    </div>
+  </section>
+
+  <!-- ================= STATISTIK LUAS & PENDUDUK 16 DESA ================= -->
+  <section id="statistik-wilayah" class="section section-alt">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker"><i class="fas fa-chart-pie"></i> Data Spasial &amp; Demografi Wilayah</div>
+          <h2 class="section-title">Statistik Luas &amp; Jumlah Penduduk 16 Desa</h2>
+          <p class="section-desc">
+            Ringkasan luas wilayah (TASWIL) dan jumlah penduduk per desa di Kecamatan Kembaran, Kabupaten Banyumas.
+          </p>
+        </div>
+        <div class="filter-pills">
+          <button type="button" class="filter-pill active" data-chart-metric="pop">Jumlah Penduduk (Jiwa)</button>
+          <button type="button" class="filter-pill" data-chart-metric="area">Luas Wilayah (km²)</button>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Jumlah Wilayah Desa</div>
+          <div id="kpi-val-desa" class="kpi-value">16 Desa</div>
+          <div id="kpi-sub-desa" class="kpi-sub">Terluas: Desa Pliken (371,37 Ha)</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Total Penduduk Kecamatan</div>
+          <div id="kpi-val-pop" class="kpi-value">83.753</div>
+          <div id="kpi-sub-pop" class="kpi-sub">42.382 Laki-laki · 41.371 Perempuan</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Luas Wilayah Kecamatan</div>
+          <div id="kpi-val-luas" class="kpi-value">26,64 km²</div>
+          <div id="kpi-sub-luas" class="kpi-sub">Kepadatan rata-rata ~3.144 jiwa/km²</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Desa Berpenduduk Terbanyak</div>
+          <div id="kpi-val-top" class="kpi-value">Ledug</div>
+          <div id="kpi-sub-top" class="kpi-sub">12.099 jiwa (6.004 L · 6.095 P)</div>
+        </div>
+      </div>
+
+      <div class="chart-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+          <strong id="chart-title-text" style="font-size:0.96rem">Perbandingan Jumlah Penduduk 16 Desa (Klik desa untuk
+            fokus di peta)</strong>
+          <span id="chart-source-text" style="font-size:0.75rem;color:var(--muted)">Sumber: Dindukcapil Kab. Banyumas
+            (Semester 1 2025)</span>
+        </div>
+        <div id="area-bars-grid" class="area-bars-grid"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= PROFIL & BATAS WILAYAH ================= -->
+  <section id="batas-wilayah" class="section">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker"><i class="fas fa-compass"></i> Geografi Kecamatan</div>
+          <h2 class="section-title">Gambaran Umum &amp; Batas Wilayah Kecamatan Kembaran</h2>
+        </div>
+      </div>
+
+      <div class="profile-grid">
+        <div class="panel-card">
+          <h3 style="margin-top:0;font-size:1.08rem">Posisi Geografis Wilayah</h3>
+          <p style="font-size:0.88rem;color:var(--text-soft)">
+            Kecamatan Kembaran berada di sisi timur kawasan perkotaan Purwokerto dan merupakan kecamatan paling timur di
+            Kabupaten Banyumas, Provinsi Jawa Tengah. Wilayahnya didominasi dataran rendah subur di selatan kaki Gunung
+            Slamet dengan jaringan sungai dan saluran irigasi yang terhubung ke seluruh desa.
+          </p>
+          <p style="font-size:0.88rem;color:var(--text-soft);margin-bottom:0">
+            Secara administratif, Kecamatan Kembaran membawahi 16 desa dengan pusat kecamatan berkedudukan di Desa
+            Kembaran (Jl. Raya Kembaran - Purwodadi, Larangan).
+          </p>
+        </div>
+
+        <div class="panel-card">
+          <h3 style="margin-top:0;font-size:1.08rem">Batas Administratif Empat Penjuru</h3>
+          <div class="compass-grid">
+            <div class="compass-box">
+              <div class="compass-dir"><i class="fas fa-arrow-up"></i> Sebelah Utara</div>
+              <div class="compass-val">Kecamatan Sumbang</div>
+            </div>
+            <div class="compass-box">
+              <div class="compass-dir"><i class="fas fa-arrow-right"></i> Sebelah Timur</div>
+              <div class="compass-val">Kabupaten Purbalingga</div>
+            </div>
+            <div class="compass-box">
+              <div class="compass-dir"><i class="fas fa-arrow-down"></i> Sebelah Selatan</div>
+              <div class="compass-val">Kecamatan Sokaraja</div>
+            </div>
+            <div class="compass-box">
+              <div class="compass-dir"><i class="fas fa-arrow-left"></i> Sebelah Barat</div>
+              <div class="compass-val">Purwokerto Timur &amp; Utara</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= FOOTER ================= -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <h3 style="margin:0 0 8px;font-family:'Cinzel Decorative',Georgia,serif;font-size:1.35rem;color:#ffffff">
+            Kecamatan Kembaran</h3>
+          <p style="font-size:0.83rem;color:#94a3b8;margin:0 0 12px">
+            Portal informasi wilayah dan sistem pemetaan geografis 16 desa di Kecamatan Kembaran, Kabupaten Banyumas,
+            Provinsi Jawa Tengah.
+          </p>
+          <div style="font-size:0.81rem;line-height:1.8">
+            <div><i class="fas fa-map-marker-alt" style="color:#14b8a6;width:18px"></i> Jl. Raya Kembaran - Purwodadi,
+              Larangan, Kembaran, Kec. Kembaran, Kabupaten Banyumas, Jawa Tengah 53182</div>
+            <!-- <div><i class="fas fa-phone" style="color:#14b8a6;width:18px"></i> (0281) 6843446</div> -->
+          </div>
+        </div>
+
+        <div>
+          <h4 style="margin:0 0 12px;color:#ffffff;font-size:0.92rem">Navigasi Peta</h4>
+          <div style="display:flex;flex-direction:column;gap:8px;font-size:0.82rem">
+            <a href="#peta-wilayah"><i class="fas fa-map" style="color:#14b8a6;width:18px"></i> Peta Interaktif
+              Kecamatan</a>
+            <a href="peta.html"><i class="fas fa-expand" style="color:#14b8a6;width:18px"></i> Peta Layar Penuh</a>
+            <a href="#statistik-wilayah"><i class="fas fa-chart-bar" style="color:#14b8a6;width:18px"></i> Statistik
+              Luas 16 Desa</a>
+            <!-- <a href="peta-qgis-raw.html"><i class="fas fa-clone" style="color:#14b8a6;width:18px"></i> Arsip Peta
+              qgis2web Asli</a> -->
+          </div>
+        </div>
+
+        <div>
+          <h4 style="margin:0 0 12px;color:#ffffff;font-size:0.92rem">Pilih Wilayah Desa</h4>
+          <div id="footer-villages-list" class="footer-links-cols"></div>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>&copy; 2026 Peta Wilayah Kecamatan Kembaran, Kabupaten Banyumas.</span>
+        <!-- <span>Data Spasial: Batas Administrasi TASWIL 2021 &amp; Layer Wilayah Desa.</span> -->
+      </div>
+    </div>
+  </footer>
+
+  <!-- ================= SCRIPTS ================= -->
+  <script src="resources/ol.js"></script>
+  <script src="js/kembaran-data.js"></script>
+  <script src="js/data-loader.js"></script>
+  <script src="js/kecamatan-map.js"></script>
+  <script src="js/main.js"></script>
+</body>
+
+</html>

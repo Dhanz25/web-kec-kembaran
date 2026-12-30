@@ -1,0 +1,4 @@
+node_modules/
+.env
+*.log
+qgis_export/
