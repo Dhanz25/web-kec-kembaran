@@ -201,7 +201,15 @@ function normalizeProps(rowProps, extraProps) {
 
 // Muat metadata statis js/kembaran-data.js sebagai baseline warna/penduduk bila tabel tb_ds* belum punya kolom penduduk
 function loadStaticVillageMeta() {
-  const dataPath = path.join(__dirname, '..', 'js', 'kembaran-data.js');
+  const candidates = [
+    path.join(__dirname, '..', 'js', 'kembaran-data.js'),
+    process.env.LAMBDA_TASK_ROOT ? path.join(process.env.LAMBDA_TASK_ROOT, 'js', 'kembaran-data.js') : '',
+    path.join(process.cwd(), 'js', 'kembaran-data.js')
+  ];
+  const dataPath = candidates.find((p) => p && fs.existsSync(p));
+  if (!dataPath) {
+    throw new Error('Tidak menemukan file metadata js/kembaran-data.js');
+  }
   const txt = fs.readFileSync(dataPath, 'utf8');
   const fn = new Function('window', txt + '; return window.KEMBARAN_DATA;');
   return fn({});

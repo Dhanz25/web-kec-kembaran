@@ -23,12 +23,24 @@ const {
 const app = express();
 const PORT = parseInt(process.env.PORT || '8085', 10);
 const HOST = process.env.HOST || '0.0.0.0';
+const IS_SERVERLESS = Boolean(process.env.NETLIFY || process.env.AWS_LAMBDA_FUNCTION_NAME);
 const staticMeta = loadStaticVillageMeta();
 
 app.disable('x-powered-by');
-app.use(compression());
+if (!IS_SERVERLESS) {
+  app.use(compression());
+}
 app.use(cors());
 app.use(express.json());
+
+// Samakan prefix path bila dipanggil lewat Netlify Functions rewrite (/.netlify/functions/api/*)
+app.use((req, _res, next) => {
+  if (req.url && req.url.startsWith('/.netlify/functions/api')) {
+    req.url = '/api' + req.url.slice('/.netlify/functions/api'.length);
+    if (req.url === '/api') req.url = '/api/';
+  }
+  next();
+});
 
 // Lindungi file konfigurasi & server dari akses statis langsung
 app.use((req, res, next) => {
@@ -38,10 +50,12 @@ app.use((req, res, next) => {
     reqPath === '/.env.example' ||
     reqPath === '/.gitignore' ||
     reqPath === '/render.yaml' ||
+    reqPath === '/netlify.toml' ||
     reqPath === '/server.js' ||
     reqPath === '/package.json' ||
     reqPath === '/package-lock.json' ||
     reqPath.startsWith('/.git') ||
+    reqPath.startsWith('/netlify/') ||
     reqPath.startsWith('/db/') ||
     reqPath.startsWith('/node_modules/');
   if (blocked) {
@@ -281,6 +295,13 @@ app.get('/api/layers/bangunan', async (req, res) => {
       }
     }
 
+    if (IS_SERVERLESS && !desaParam && !bbox) {
+      return res.status(400).json({
+        ok: false,
+        error: 'Parameter desa atau bbox wajib diisi saat mengakses endpoint bangunan.'
+      });
+    }
+
     const targets = desaParam
       ? VILLAGE_BUILDING_TABLES.filter((t) => t.desa.toLowerCase() === desaParam)
       : VILLAGE_BUILDING_TABLES;
@@ -352,23 +373,27 @@ app.get('/api/search', async (req, res) => {
 // Static frontend files
 app.use(express.static(__dirname, { index: 'index.html' }));
 
-const httpServer = app.listen(PORT, HOST, async () => {
-  console.log(`Server WebGIS Kembaran aktif di http://localhost:${PORT}`);
-  console.log(`Mode Peta Layar Penuh: http://localhost:${PORT}/peta.html`);
-  try {
-    const r = await pool.query('SELECT current_database() AS db, PostGIS_Version() AS pgis');
-    console.log(`PostGIS terhubung: ${r.rows[0].db} (${r.rows[0].pgis})`);
-  } catch (err) {
-    const info = formatDbError(err);
-    console.error(`Peringatan koneksi DB: ${info.hint} [${info.error}]`);
-  }
-});
+if (require.main === module) {
+  const httpServer = app.listen(PORT, HOST, async () => {
+    console.log(`Server WebGIS Kembaran aktif di http://localhost:${PORT}`);
+    console.log(`Mode Peta Layar Penuh: http://localhost:${PORT}/peta.html`);
+    try {
+      const r = await pool.query('SELECT current_database() AS db, PostGIS_Version() AS pgis');
+      console.log(`PostGIS terhubung: ${r.rows[0].db} (${r.rows[0].pgis})`);
+    } catch (err) {
+      const info = formatDbError(err);
+      console.error(`Peringatan koneksi DB: ${info.hint} [${info.error}]`);
+    }
+  });
 
-httpServer.on('error', (err) => {
-  if (err && err.code === 'EADDRINUSE') {
-    console.error(`Port ${PORT} sudah dipakai proses lain. Ubah PORT pada file .env (misal PORT=8090) lalu jalankan npm start lagi.`);
-  } else {
-    console.error('Server error:', err);
-  }
-  process.exit(1);
-});
+  httpServer.on('error', (err) => {
+    if (err && err.code === 'EADDRINUSE') {
+      console.error(`Port ${PORT} sudah dipakai proses lain. Ubah PORT pada file .env (misal PORT=8090) lalu jalankan npm start lagi.`);
+    } else {
+      console.error('Server error:', err);
+    }
+    process.exit(1);
+  });
+}
+
+module.exports = app;
